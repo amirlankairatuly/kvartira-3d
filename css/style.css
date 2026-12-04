@@ -38,7 +38,7 @@ html, body {
 body.walk .kicker, body.walk .sub, body.tour .kicker, body.tour .sub { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
 body.tour .sub { font-size: 14px; }
 #modes { display: flex; gap: 6px; pointer-events: auto; }
-#modes button, #tourMenuBtn, #tourLinks button, #tourMenu button {
+#modes button, #tourTools button, #tourLinks button, #tourMenu button {
   cursor: pointer; background: rgba(243, 240, 234, 0.86); color: var(--ink);
   border: 1px solid var(--line); border-radius: 999px;
   padding: 8px 14px; font: inherit; font-size: 12px; letter-spacing: 0.06em;
@@ -68,18 +68,21 @@ body.tour .sub { font-size: 14px; }
 #progress div { height: 100%; width: 0; background: #fff; }
 body.walk #planUi, body.walk #hint, body.walk #plan, body.tour #planUi, body.tour #hint, body.tour #plan { display: none; }
 body.walk #progress { display: block; }
-body.noui #top, body.noui #planUi, body.noui #hint, body.noui #progress, body.noui #tourMenuBtn, body.noui #tourMenu, body.noui #tourLinks, body.noui #tourMap, body.noui #tourHint { display: none !important; }
+body.noui #top, body.noui #planUi, body.noui #hint, body.noui #progress, body.noui #tourTools, body.noui #tourMenu, body.noui #tourLinks, body.noui #tourMap, body.noui #tourHint { display: none !important; }
 
 @media (max-width: 520px) {
   #planUi { gap: 8px; padding: 8px 12px; font-size: 11px; }
 }
 
 /* ---- virtual tour */
-#tourMenuBtn, #tourMenu, #tourLinks, #tourMap, #tourHint { display: none; position: fixed; }
-body.tour #tourMenuBtn, body.tour #tourMap { display: block; }
+#tourTools, #tourMenu, #tourLinks, #tourMap, #tourHint { display: none; position: fixed; }
+body.tour #tourMap { display: block; }
+body.tour #tourTools { display: flex; gap: 6px; }
+#tourTools button.on { background: var(--ink); color: #f3f0ea; border-color: var(--ink); }
+#tourTools button[hidden] { display: none; }
 body.tour #tourLinks { display: flex; }
 body.tour #tourHint { display: block; }
-#tourMenuBtn { left: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 52px); }
+#tourTools { left: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 52px); }
 #tourMenu {
   touch-action: pan-y; -webkit-overflow-scrolling: touch;
   left: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 94px);
@@ -114,7 +117,7 @@ body.tour #tourMenu.open { display: flex; }
   body.tour .kicker, body.walk .kicker { display: none; }
   body.tour .sub { font-size: 15px; }
   #modes button { padding: 7px 10px; font-size: 11px; }
-  #tourMenuBtn { top: calc(max(14px, env(safe-area-inset-top)) + 44px); left: 12px; }
+  #tourTools { top: calc(max(14px, env(safe-area-inset-top)) + 44px); left: 12px; }
   #tourMenu { top: calc(max(14px, env(safe-area-inset-top)) + 86px); left: 12px; max-height: calc(100dvh - 260px); }
   #tourLinks {
     left: 0; right: 0; padding: 0 12px 2px; flex-wrap: nowrap; justify-content: flex-start;
