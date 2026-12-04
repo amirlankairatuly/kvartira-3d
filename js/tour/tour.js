@@ -59,6 +59,8 @@ export class Tour {
     this.pitch = -0.05;
     this.fov = 70;
     this.baseFov = 70;
+    this.spin = false;          // slow automatic 360° turn
+    this.gyro = null;           // { q: device quaternion, yaw0: yaw offset } while the phone's motion sensor drives the view
 
     // floor markers
     this.group = new THREE.Group();
@@ -114,8 +116,10 @@ export class Tour {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
         const k = (this.fov / 70) * 0.0042;          // slower when zoomed in
-        this.yaw += dx * k; this.pitch = Math.max(-1.1, Math.min(1.1, this.pitch + dy * k));
+        this.yaw += dx * k; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + dy * k));   // up to the ceiling, down to the floor
         this.yawGoal = null;
+        if (drag.moved) this.setSpin(false);
+        if (this.gyro) this.gyro.yaw0 += dx * k;   // with the sensor on, dragging turns the whole view
         drag.x = e.clientX; drag.y = e.clientY;
       } else this.pick(e.clientX, e.clientY, false);
     });
@@ -143,6 +147,34 @@ export class Tour {
   }
 
   zoom(d) { this.fov = Math.max(32, Math.min(92, this.fov + d)); }
+
+  setSpin(on) { this.spin = on; if (this.ui.spinButton) this.ui.spinButton.classList.toggle('on', on); }
+
+  // Phone motion sensor: look around by turning the phone. iOS asks for permission on the tap.
+  async toggleGyro() {
+    const btn = this.ui.gyroButton;
+    if (this.gyro) { window.removeEventListener('deviceorientation', this.gyro.handler); this.gyro = null; btn.classList.remove('on'); return; }
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+      }
+    } catch (e) { return; }
+    const zee = new THREE.Vector3(0, 0, 1), euler = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+    const g = { q: null, yaw0: null, handler: null };
+    g.handler = (e) => {
+      if (e.alpha === null) return;
+      const rad = Math.PI / 180, orient = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * rad;
+      euler.set(e.beta * rad, e.alpha * rad, -e.gamma * rad, 'YXZ');
+      const q = new THREE.Quaternion().setFromEuler(euler).multiply(q1).multiply(q0.setFromAxisAngle(zee, -orient));
+      if (g.yaw0 === null) { // keep facing the way we were when the sensor was switched on
+        const d = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+        g.yaw0 = this.yaw - Math.atan2(-d.x, -d.z);
+      }
+      g.q = q;
+    };
+    window.addEventListener('deviceorientation', g.handler);
+    this.gyro = g; this.setSpin(false); btn.classList.add('on');
+  }
 
   // go to the linked viewpoint that lies closest to where the camera is facing
   stepForward() {
@@ -208,7 +240,8 @@ export class Tour {
         if (!this.queue.length) { if (this.finalLook) this.yawGoal = yawTo(NODES[i].p, this.finalLook); this.refresh(); }
       } else this.pos.add(to.multiplyScalar(step / d));
     }
-    if (this.yawGoal !== null) {
+    if (this.spin && !this.queue.length) this.yaw -= dt * 0.22;       // one full turn in about half a minute
+    if (this.yawGoal !== null && !this.gyro) {
       const diff = wrap(this.yawGoal - this.yaw);
       this.yaw += diff * (1 - Math.exp(-dt * 3.2));
       if (Math.abs(diff) < 0.002 && !this.queue.length) this.yawGoal = null;
@@ -216,7 +249,11 @@ export class Tour {
     const cam = this.camera;
     cam.position.set(this.pos.x, EYE, this.pos.y);
     cam.rotation.order = 'YXZ';
-    cam.rotation.set(this.pitch, this.yaw, 0);
+    if (this.gyro && this.gyro.q) {
+      cam.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.gyro.yaw0)).multiply(this.gyro.q);
+      const d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      this.yaw = Math.atan2(-d.x, -d.z);                                 // keeps the mini-map cone and "forward" in step
+    } else cam.rotation.set(this.pitch, this.yaw, 0);
     if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov += (this.fov - cam.fov) * (1 - Math.exp(-dt * 10)); cam.updateProjectionMatrix(); }
     // markers: only the linked viewpoints, gently pulsing; the hovered one is brighter
     const moving = this.queue.length > 0;
@@ -235,6 +272,7 @@ export class Tour {
     this.group.visible = on;
     this.dom.style.cursor = on ? 'grab' : '';
     if (on) { this.fov = this.baseFov; this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); }
+    else this.setSpin(false);
   }
 
   // ---------- interface: room name, linked viewpoints, room menu, mini-map
@@ -248,6 +286,12 @@ export class Tour {
       menu.appendChild(b);
     }
     this.ui.menuButton.addEventListener('click', () => menu.classList.toggle('open'));
+    if (this.ui.spinButton) this.ui.spinButton.addEventListener('click', () => this.setSpin(!this.spin));
+    if (this.ui.gyroButton) {
+      const touch = 'ontouchstart' in window && typeof DeviceOrientationEvent !== 'undefined';
+      this.ui.gyroButton.hidden = !touch;
+      this.ui.gyroButton.addEventListener('click', () => this.toggleGyro());
+    }
     this.ui.map.addEventListener('click', (e) => {
       const r = this.ui.map.getBoundingClientRect(), s = this.ui.map.width / r.width;
       const mx = (e.clientX - r.left) * s, my = (e.clientY - r.top) * s;
