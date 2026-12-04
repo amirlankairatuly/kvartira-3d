@@ -120,6 +120,19 @@ export class Walk {
       else if (lastY !== null) { const y = e.touches[0].clientY; move((lastY - y) * 0.0225); lastY = y; }
     }, { passive: false });
     dom.addEventListener('touchend', (e) => { lastDist = null; lastY = lastY !== null && e.touches.length === 1 ? e.touches[0].clientY : null; });
+    // look around while walking: drag with the mouse; the view drifts back to the path once you walk on
+    this.lookYaw = 0; this.lookPitch = 0;
+    const canvas = document.getElementById('gl');
+    let dragPt = null;
+    canvas.addEventListener('pointerdown', (e) => { if (this.enabled === false || !document.body.classList.contains('walk') || e.pointerType === 'touch') return; dragPt = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragPt) return;
+      this.lookYaw += (e.clientX - dragPt[0]) * 0.0042;
+      this.lookPitch = Math.max(-1.4, Math.min(1.4, this.lookPitch + (e.clientY - dragPt[1]) * 0.0042));
+      dragPt = [e.clientX, e.clientY];
+    });
+    const endDrag = () => { dragPt = null; };
+    canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'w', 'W', 'PageDown', ' '].includes(e.key)) move(0.8);
       if (['ArrowDown', 's', 'S', 'PageUp'].includes(e.key)) move(-0.8);
@@ -153,6 +166,11 @@ export class Walk {
     this.look.copy(l);
     this.camera.position.copy(this.pos);
     this.camera.lookAt(this.look);
+    if (this.lookYaw || this.lookPitch) {           // add the user's own look direction on top of the path's
+      const e = new THREE.Euler().setFromQuaternion(this.camera.quaternion, 'YXZ');
+      e.y += this.lookYaw; e.x = Math.max(-1.5, Math.min(1.5, e.x + this.lookPitch)); e.z = 0;
+      this.camera.quaternion.setFromEuler(e);
+    }
   }
 
   update(dt) {
@@ -160,6 +178,12 @@ export class Walk {
     const want = (this.target - this.t) * (1 - Math.exp(-dt * 4.5));
     const maxStep = (4.0 * dt) / this.length;
     this.t += Math.max(-maxStep, Math.min(maxStep, want));
+    if (Math.abs(want) > 1e-5 && this.lookYaw !== undefined) {   // walking again: ease the view back onto the path
+      const k = Math.exp(-dt * 1.6);
+      this.lookYaw = Math.atan2(Math.sin(this.lookYaw), Math.cos(this.lookYaw)) * k; this.lookPitch *= k;
+      if (Math.abs(this.lookYaw) < 0.002) this.lookYaw = 0;
+      if (Math.abs(this.lookPitch) < 0.002) this.lookPitch = 0;
+    }
     if (Math.abs(this.target - this.t) < 1e-6) this.t = this.target;
     this.apply(this.t);
   }
