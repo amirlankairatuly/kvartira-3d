@@ -6,7 +6,7 @@ import { PX_PER_M, ORIGIN } from '../room/plan-data.js';
 const EYE = 1.6;
 // Viewpoints in metres (plan coordinates). `look` = where the camera faces on arrival by jump.
 const NODES = [
-  { id: 'entry', name: 'Кіреберіс', p: [-1.0, 6.9], look: [-2.7, 6.9] },
+  { id: 'entry', name: 'Кіреберіс', p: [-1.0, 6.9], look: [-0.4, 7.5] },
   { id: 'living-door', name: 'Қонақ бөлме · кіреберіс жақ', p: [0.7, 6.4], look: [2.4, 0] },
   { id: 'living', name: 'Қонақ бөлме', p: [1.2, 4.2], look: [4.3, 3.6] },
   { id: 'living-window', name: 'Қонақ бөлме · терезе', p: [1.6, 1.3], look: [0.2, 4.2] },
