@@ -108,7 +108,7 @@ modeButtons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m
 walk.onFirstMove = (d) => { if (mode === 'plan' && d > 0) setMode('walk'); };
 applyMode();
 if (params.has('t')) walk.setProgress(+params.get('t'));
-if (params.has('node')) tour.goTo(tour.idx[params.get('node')] ?? 0, { jump: true });
+tour.goTo(tour.idx[params.get('node')] ?? tour.idx['living-door'], { jump: true }); // the tour opens in the living room, facing the window
 setTimeout(() => document.getElementById('tourHint').classList.add('gone'), 9000);
 
 // ---- loop
