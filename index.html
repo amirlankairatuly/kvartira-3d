@@ -44,12 +44,16 @@
   <div id="progress"><div></div></div>
 
   <!-- virtual tour -->
-  <button id="tourMenuBtn" type="button">Бөлмелер</button>
+  <div id="tourTools">
+    <button id="tourMenuBtn" type="button">Бөлмелер</button>
+    <button id="tourSpin" type="button" title="Автоматты айналу">360°</button>
+    <button id="tourGyro" type="button" title="Телефонды бұрып қарау" hidden>Гироскоп</button>
+  </div>
   <div id="tourMenu"></div>
   <div id="tourLinks"></div>
   <canvas id="tourMap" width="600" height="443"></canvas>
-  <p id="tourHint">Айнала қарау — сүйреңіз · өту — едендегі шеңберді басыңыз · жақындату — айналдырыңыз</p>
+  <p id="tourHint">360° айнала қарау — кез келген бағытқа сүйреңіз · өту — едендегі шеңберді басыңыз · жақындату — айналдырыңыз</p>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>
