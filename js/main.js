@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { buildRoom } from './room/room.js';
 import { buildInterior } from './interior/interior.js';
-import { Walk } from './walk/walk.js';
+import { Walk } from './walk/walk.js?v=3';
 import { PX_PER_M, ORIGIN } from './room/plan-data.js';
 import { applyFinalLighting, createComposer } from './lighting.js';
-import { Tour } from './tour/tour.js';
+import { Tour } from './tour/tour.js?v=3';
 
 const params = new URLSearchParams(location.search);
 const isPhone = Math.min(screen.width, screen.height) < 700 || /Mobi/i.test(navigator.userAgent);
@@ -62,6 +62,7 @@ const composer = createComposer(renderer, scene, eye, { quality });
 const tour = new Tour(eye, scene, canvas, {
   label: document.getElementById('tourLabel'), links: document.getElementById('tourLinks'), menu: document.getElementById('tourMenu'),
   menuButton: document.getElementById('tourMenuBtn'), map: document.getElementById('tourMap'), planImage: planImg,
+  spinButton: document.getElementById('tourSpin'), gyroButton: document.getElementById('tourGyro'),
 });
 let mode = ['walk', 'plan', 'tour'].includes(params.get('view')) ? params.get('view') : 'tour';
 let planRect = { x: 0, y: 0, w: 1, h: 1 };
