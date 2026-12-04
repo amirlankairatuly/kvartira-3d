@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f0ea">
+  <meta name="description" content="Пәтердің 3D виртуалды туры — GreenLine дизайны">
+  <title>Пәтер — виртуалды тур</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <img id="plan" src="assets/plan.png" alt="Measured plan from the acceptance report">
+  </div>
+  <div id="fade"><span>Жүктелуде…</span></div>
+
+  <header id="top">
+    <div class="title">
+      <span class="kicker">Пәтер · GreenLine дизайны</span>
+      <span class="sub" id="tourLabel">120 м² · 4 бөлме</span>
+    </div>
+    <nav id="modes">
+      <button type="button" data-mode="tour">Тур</button>
+      <button type="button" data-mode="walk">Серуен</button>
+      <button type="button" data-mode="plan">Жоспар</button>
+    </nav>
+  </header>
+
+  <div id="planUi">
+    <label for="mix">Өлшем жоспары</label>
+    <input id="mix" type="range" min="0" max="1" step="0.001" value="0.5">
+    <label for="mix">3D модель</label>
+  </div>
+  <p id="hint">Серуендеу үшін айналдырыңыз немесе «Тур» батырмасын басыңыз</p>
+  <div id="progress"><div></div></div>
+
+  <!-- virtual tour -->
+  <button id="tourMenuBtn" type="button">Бөлмелер</button>
+  <div id="tourMenu"></div>
+  <div id="tourLinks"></div>
+  <canvas id="tourMap" width="600" height="443"></canvas>
+  <p id="tourHint">Айнала қарау — сүйреңіз · өту — едендегі шеңберді басыңыз · жақындату — айналдырыңыз</p>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
